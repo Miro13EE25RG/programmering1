@@ -83,91 +83,130 @@ var sabotProjectile = {
     color: "grey", armorHit: true
 };
 
-//torntyper. De innehåller info om hur snabbt torn attackerar, om man uppgraderar till dem eller köper dem, och vilka skott de kan använda.
-var basicTower = {
-    isUpgrade: false, isInShop: true,
-    cost: 50, projectileCount: 1,
-    range: 100, damage: 1,
-    fireRate: 1, upgradeTier: 1,
-    ammoType: basicProjectile, allowedAmmo: [basicProjectile, sniperProjectile]
-};
-var sniperTower = {
-    isUpgrade: false, isInShop: true,
-    cost: 100, projectileCount: 1,
-    range: 200, damage: 3,
-    fireRate: 0.5, upgradeTier: 2,
-    ammoType: sniperProjectile, allowedAmmo: [sniperProjectile, basicProjectile]
-};
-var gatlingTower = {
-    isUpgrade: true, isInShop: false,
-    cost: 200, projectileCount: 1,
-    range: 120, damage: 2,
-    fireRate: 2, upgradeTier: 2,
-    ammoType: pierceProjectile, allowedAmmo: [pierceProjectile, basicProjectile]
-};
-var shotgunTower = {
-    isUpgrade: true, isInShop: false,
-    cost: 150, projectileCount: 5,
-    range: 80, damage: 2,
-    fireRate: 0.3, upgradeTier: 2,
-    ammoType: basicProjectile, allowedAmmo: [basicProjectile, sniperProjectile]
-};
-var cannoneer = {
-    isUpgrade: false, isInShop: true,
-    cost: 300, projectileCount: 1,
-    range: 250, damage: 10,
-    fireRate: 0.1, upgradeTier: 1,
-    ammoType: explosiveProjectile, allowedAmmo: [explosiveProjectile, sabotProjectile]
-};
+// Type definitions contain shared settings; towers/enemies below are individual game objects.
+var towerTypes = [
+    {
+        name: "Basic",
+        isUpgrade: false, isInShop: true,
+        cost: 50, projectileCount: 1,
+        range: 100, damage: 1,
+        fireRate: 1, upgradeTier: 1,
+        ammoType: basicProjectile, allowedAmmo: [basicProjectile, sniperProjectile]
+    },
+    {
+        name: "Sniper",
+        isUpgrade: false, isInShop: true,
+        cost: 100, projectileCount: 1,
+        range: 200, damage: 3,
+        fireRate: 0.5, upgradeTier: 2,
+        ammoType: sniperProjectile, allowedAmmo: [sniperProjectile, basicProjectile]
+    },
+    {
+        name: "Gatling",
+        isUpgrade: true, isInShop: false,
+        cost: 200, projectileCount: 1,
+        range: 120, damage: 2,
+        fireRate: 2, upgradeTier: 2,
+        ammoType: pierceProjectile, allowedAmmo: [pierceProjectile, basicProjectile]
+    },
+    {
+        name: "Shotgun",
+        isUpgrade: true, isInShop: false,
+        cost: 150, projectileCount: 5,
+        range: 80, damage: 2,
+        fireRate: 0.3, upgradeTier: 2,
+        ammoType: basicProjectile, allowedAmmo: [basicProjectile, sniperProjectile]
+    },
+    {
+        name: "Cannoneer",
+        isUpgrade: false, isInShop: true,
+        cost: 300, projectileCount: 1,
+        range: 250, damage: 10,
+        fireRate: 0.1, upgradeTier: 1,
+        ammoType: explosiveProjectile, allowedAmmo: [explosiveProjectile, sabotProjectile]
+    }
+];
 
+var enemyTypes = [
+    {
+        name: "Basic",
+        health: 5, speed: 1,
+        damage: 1, killPayout: 10,
+        firstwave: 1
+    },
+    {
+        name: "Fast",
+        health: 10, speed: 1.5,
+        damage: 2, killPayout: 20,
+        firstwave: 3
+    },
+    {
+        name: "Heavy",
+        health: 20, speed: 0.8,
+        damage: 5, killPayout: 25,
+        firstwave: 5
+    },
+    {
+        name: "Armored",
+        health: 10, speed: 1,
+        damage: 2, armorHit: true,
+        killPayout: 25, firstwave: 10
+    },
+    {
+        name: "Boss",
+        health: 100, speed: 0.5,
+        damage: 75, armorHit: false,
+        killPayout: 100, firstwave: 15
+    },
+    {
+        name: "Flying",
+        health: 5, speed: 1.2,
+        damage: 1, flying: true,
+        killPayout: 15, firstwave: 7
+    },
+    {
+        name: "Swarm",
+        health: 2, speed: 1.8, damage: 1,
+        killPayout: 5, firstwave: 4
+    },
+    {
+        name: "Splitter",
+        health: 15, speed: 0.9, damage: 2,
+        killPayout: 20, firstwave: 10,
+        splitsOnDeath: true, splitCount: 4
+    },
+    {
+        name: "Healer",
+        health: 12, speed: 0.8, damage: 1,
+        killPayout: 25, firstwave: 12,
+        healRadius: 50, healAmount: 1
+    }
+];
 
+// visar aktiva torn och fiender på spelarens skärm. används för att hålla reda på vilka torn och fiender som finns i spelet just nu.
+var activeTowers = [];
+var activeEnemies = [];
 
+function createTower(type, x, y) { // skapar torn åt spelaren. tar in vilken typ av torn som ska skapas och var det ska placeras på skärmen.
+    var tower = { x: x, y: y, cooldown: 0 };
 
-//fiendetyper. har info om hur mycket hälsa och hastighet de har, skada de gör till spelaren om de när slutet av banan, och mänden pegnar får från att döda dem.
-var basicEnemy = {
-    health: 5, speed: 1,
-    damage: 1, killPayout: 10,
-    firstwave: 1
-};
-var fastEnemy = {
-    health: 10, speed: 1.5,
-    damage: 2, killPayout: 20,
-    firstwave: 3
-};
-var heavyEnemy = {
-    health: 20, speed: 0.8,
-    damage: 5, killPayout: 25,
-    firstwave: 5
-};
-var armoredEnemy = {
-    health: 10, speed: 1,
-    damage: 2, armorHit: true,
-    killPayout: 25, firstwave: 10
-};
-var bossEnemy = {
-    health: 100, speed: 0.5,
-    damage: 75, armorHit: false,
-    killPayout: 100, firstwave: 15
-};
-var flyingEnemy = {
-    health: 5, speed: 1.2,
-    damage: 1, flying: true,
-    killPayout: 15, firstwave: 7
-};
-var swarmEnemy = {
-    health: 2, speed: 1.8, damage: 1,
-    killPayout: 5, firstwave: 4
-};
-var splitterEnemy = {
-    health: 15, speed: 0.9, damage: 2,
-    killPayout: 20, firstwave: 10,
-    splitsOnDeath: true, splitCount: 4
-};
-var healerEnemy = {
-    health: 12, speed: 0.8, damage: 1,
-    killPayout: 25, firstwave: 12,
-    healRadius: 50, healAmount: 1
-};
+    for (var key in type) {
+        tower[key] = type[key];
+    }
+
+    return tower;
+}
+
+function createEnemy(type, x, y) { // skapar fiender. tar in typ av fiende och var den ska placeras. En fiende bör alltid börja på banans startpunkt, men det är bra att ha möjligheten att skapa fiender var som helst på banan för testning och för Splitter-fienden.
+    var enemy = { x: x, y: y };
+
+    for (var key in type) {
+        enemy[key] = type[key];
+    }
+
+    enemy.maxHealth = type.health;
+    return enemy;
+}
 
 function applyHitDamage(tower, enemy) { //används för att räkna ut hur mycket skada som fienden tar när den träffas av ett torns projektil.
     var projectile = tower.ammoType;
@@ -245,7 +284,7 @@ function drawButton(x, y, width, height, label) { // gör bara en knapp så att 
     text(x + 16, y + height * 0.65, 22, label, "white");
 }
 
-function isMouseOver(x, y, width, height) { // visar om spelaren har sin mus över en viss rektangel. används för knappar och kort.
+function isMouseOver(x, y, width, height) { // visar om spelaren har sin mus över en Button. används för knappar och kort.
     return mouse.x >= x && mouse.x <= x + width &&
         mouse.y >= y && mouse.y <= y + height;
 }
