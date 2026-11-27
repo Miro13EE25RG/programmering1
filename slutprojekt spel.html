@@ -83,7 +83,7 @@ var sabotProjectile = {
     color: "grey", armorHit: true
 };
 
-// Type definitions contain shared settings; towers/enemies below are individual game objects.
+// Typer av torn och fiender. Innehåller info om kostnad, skada, räckvidd, och så vidare för torn och fiender. Används för att skapa torn och fiender i spelet.
 var towerTypes = [
     {
         name: "Basic",
@@ -339,6 +339,11 @@ function drawGameScene() {
     drawMap(selectedMap, 0, 0, totalWidth, totalHeight);
     text(totalWidth * 0.4 - 40, 35, 26, selectedMap.name + " map", "black");
     drawButton(12, 10, 160, 44, "Main menu");
+    rectangle(totalWidth - 625, 2, 590, 48, "white", 2); //ram runt bakgrunden för pengar och hälsa.
+    rectangle(totalWidth - 620, 4, 580, 44, mixColor(60, 60, 60)); //bakgrund för pengar och hälsa.
+    text(totalWidth - 620, 35, 26, "Money: $" + playerstat.money + " | Health: " + playerstat.health, "white");
+    rectangle(0, totalHeight - 120, totalWidth, 120, "black"); //bar som ska innehålla knappar för att köpa torn, info om torn, och uppgraderingar.
+    
 }
 
 function update() {
