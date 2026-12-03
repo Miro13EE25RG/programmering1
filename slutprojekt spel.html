@@ -61,24 +61,24 @@ var timeAlive = 0 // ska användas för att visa hur länge spelaren levde innan
 
 
 //skottyper. De innehåller information om hur projektiler rör sig och gör skada och om de kan träffa fiender med armor.
-var basicProjectile = {
+const basicProjectile = {
     speed: 5, damageMultiplier: 1,
     color: "black", armorHit: false
 };
-var sniperProjectile = {
+const sniperProjectile = {
     speed: 10, damageMultiplier: 3,
     color: "yellow", armorHit: false
 };
-var pierceProjectile = {
+const pierceProjectile = {
     speed: 7, damageMultiplier: 2,
     color: "blue", armorHit: true
 };
-var explosiveProjectile = {
+const explosiveProjectile = {
     speed: 4, damageMultiplier: 5,
     color: "red", armorHit: true,
     splashDamage: true, splashRadius: 20
 };
-var sabotProjectile = {
+const sabotProjectile = {
     speed: 8, damageMultiplier: 8,
     color: "grey", armorHit: true
 };
@@ -222,11 +222,11 @@ function createEnemy(type, x, y) { // skapar fiender. tar in typ av fiende och v
 function applyHitDamage(tower, enemy) { //används för att räkna ut hur mycket skada som fienden tar när den träffas av ett torns projektil.
     var projectile = tower.ammoType;
 
-    if (enemy.armorHit && !projectile.armorHit) {
+    if (enemy.armorHit && !projectile.armorHit) { // kollar om fienden har armor och om projektilen kan träffa armor. Om fienden har armor men projektilen inte kan träffa armor så görs ingen skada.
         return 0;
     }
 
-    var damage = tower.damage * projectile.damageMultiplier;
+    var damage = tower.damage * tower.ammoType.damageMultiplier;
     enemy.health = Math.max(0, enemy.health - damage);
     return damage;
 }
@@ -419,7 +419,7 @@ function update() {
     if (currentScene === "menu") { 
         drawMenu();
     } 
-    
+
     else if (currentScene === "mapSelect") {
         drawMapSelect();
     } 
