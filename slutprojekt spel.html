@@ -198,7 +198,7 @@ var activeEnemies = [
 
 ];
 
-function drawTower(type, x, y) { // skapar torn åt spelaren. tar in vilken typ av torn som ska skapas och var det ska placeras på skärmen.
+function createTower(type, x, y) { // skapar torn åt spelaren. tar in vilken typ av torn som ska skapas och var det ska placeras på skärmen.
     var tower = { x: x, y: y, cooldown: 0 };
 
     for (var key in type) {
@@ -429,7 +429,7 @@ function update() {
         drawButton(totalWidth - 200, totalHeight - 100, 180, 80, "Buy Basic Tower ($50)");
     if (mouseClicked && isMouseOver(totalWidth - 200, totalHeight - 100, 180, 80)) {// kollar om spelaren klickar på köpknappen för Basic Tower. Om spelaren har tillräckligt med pengar så skapas ett nytt torn och pengarna dras av från spelarens saldo.
         if (playerstat.money >= 50) { // 
-            heldTower = drawTower(towerTypes[0], mouse.x, mouse.y);
+            heldTower = createTower(towerTypes[0], mouse.x, mouse.y);
             playerstat.money -= 50;
         } else if (playerstat.money < 50) {
             console.log("Not enough money to buy Basic Tower.");
@@ -437,7 +437,7 @@ function update() {
         }
     }
     if (heldTower && mouseRelease) { // om spelaren släpper musknappen så placeras tornet ut på banan, ritas, och läggs till i activeTowers-arrayen.
-        drawTower(heldTower, mouse.x, mouse.y);
+        createTower(heldTower, mouse.x, mouse.y);
         
         activeTowers.push(heldTower);
         heldTower = null;
