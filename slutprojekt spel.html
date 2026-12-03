@@ -50,7 +50,7 @@
 
 
 updatesPerSecond = 60;
-var playerstat = { money: 100, health: 100, ownedTowerCount: [] }; // ownedTowerCount ska användas för att visa hur många torn spelaren äger.
+var playerstat = { money: 150, health: 100, ownedTowerCount: [] }; // ownedTowerCount ska användas för att visa hur många torn spelaren äger.
 
 if (playerstat.health <= 0) {
     // avgör om spelaren har förlorat
@@ -205,7 +205,7 @@ var activeEnemies = [
 
 ];
 
-function createTower(type, x, y) { // skapar torn åt spelaren. tar in vilken typ av torn som ska skapas och var det ska placeras på skärmen.
+function drawTower(type, x, y) { // skapar torn åt spelaren. tar in vilken typ av torn som ska skapas och var det ska placeras på skärmen.
     var tower = { x: x, y: y, cooldown: 0 };
 
     for (var key in type) {
@@ -315,7 +315,7 @@ var maps = [ //innehåller alla banor som spelaren kan välja.
 ];
 
 function drawButton(x, y, width, height, label) { // gör bara en knapp så att man slipper skriva samma kod flera gånger.
-    rectangle(x, y, width, height, "black");
+    rectangle(x, y, width, height, "#00224d");
     text(x + 16, y + height * 0.65, 22, label, "white");
 }
 
@@ -393,8 +393,9 @@ function drawGameScene() {
 function update() {
     clearScreen();
 
-    var mouseClicked = mouse.left && !mouseWasDown; // visar om spelaren klickar med musen. stoppar spelaren från att klicka samma knapp om och om igen.
+    var mouseClicked = mouse.left && !mouseWasDown; // visar om spelaren klickar med musen. stoppar spelaren från att hålla nere musen för att klicka samma knapp om och om igen lika snabbt som framesPerSecond.
     mouseWasDown = mouse.left;
+    var mouseRelease = !mouse.left && mouseWasDown; // är sann om spelaren släpper musknappen. Används för att släppa torn som spelaren placerar på banan.
 
     if (currentScene === "menu") {
         if (mouseClicked && isMouseOver(totalWidth * 0.35, totalHeight * 0.5, totalWidth * 0.3, 60)) {
@@ -429,6 +430,31 @@ function update() {
     } else if (currentScene === "game") {
         drawGameScene();
     }
+
+    var heldTower = null; // används för att hålla reda på vilket torn spelaren håller på att placera ut på banan.
+
+    drawButton(totalWidth - 200, totalHeight - 100, 180, 80, "Buy Basic Tower ($50)");
+    if (mouseClicked && isMouseOver(totalWidth - 200, totalHeight - 100, 180, 80)) {// kollar om spelaren klickar på köpknappen för Basic Tower. Om spelaren har tillräckligt med pengar så skapas ett nytt torn och pengarna dras av från spelarens saldo.
+        if (playerstat.money >= 50) { // 
+            heldTower = drawTower(towerTypes[0], mouse.x, mouse.y);
+            playerstat.money -= 50;
+        } else if (playerstat.money < 50) {
+            console.log("Not enough money to buy Basic Tower.");
+            drawButton(totalWidth - 200, totalHeight - 100, 180, 80, "Money too low!");
+        }
+    }
+    if (heldTower && mouseRelease) { // om spelaren släpper musknappen så placeras tornet ut på banan, ritas, och läggs till i activeTowers-arrayen.
+        drawTower(heldTower, mouse.x, mouse.y);
+        
+        activeTowers.push(heldTower);
+        heldTower = null;
+        
+    }
+
+    
+    
+
+
 }
 
 
