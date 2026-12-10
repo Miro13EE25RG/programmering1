@@ -50,7 +50,7 @@
 
 
 updatesPerSecond = 60;
-var playerstat = { playerVolume: 0.5, money: 150, health: 100, ownedTowerCount: [] }; // ownedTowerCount ska användas för att visa hur många torn spelaren äger.
+var playerstat = { money: 150, health: 100, ownedTowerCount: [] }; // ownedTowerCount ska användas för att visa hur många torn spelaren äger.
 
 if (playerstat.health <= 0) {
     // avgör om spelaren har förlorat
@@ -239,16 +239,8 @@ var currentScene = "menu"; //bestämmer vilken scen som ska visas.
 var selectedMap = null; //aktiva banan.
 var mouseWasDown = false; //visar bara om spelaren klickar med musen.
 var mainMenuButtonWidth = 160; // .
-var muteButtonX = 180;
-var isMuted = false;
-var gameMusicUrl = "https://pixabay.com/music/folk-russian-folk-kalinka-108671/";
-var gameMusicStarted = false;
 
-if (isMuted) {
-    playerstat.playerVolume = 0;
-} else {
-    playerstat.playerVolume = 0.5;
-}
+
 
 var maps = [ //innehåller alla banor som spelaren kan välja.
     {
@@ -384,16 +376,10 @@ function drawGameScene() {
         circle(activeEnemies[i].x, activeEnemies[i].y, 10, activeEnemies[i].color);
     }
 
-    if (!gameMusicStarted) {
-        loopSound(gameMusicUrl, isMuted ? 0 : playerstat.playerVolume);
-        gameMusicStarted = true;
-    } else {
-        setVolume(gameMusicUrl, isMuted ? 0 : playerstat.playerVolume);
-    }
+
 
     text(totalWidth * 0.4 - 40, 35, 26, selectedMap.name + " map", "black");
     drawButton(12, 10, 160, 44, "Main menu");
-    drawButton(muteButtonX, 10, 110, 44, isMuted ? "Unmute" : "Mute");
     rectangle(totalWidth - 625, 2, 590, 48, "white", 2); //ram runt bakgrunden för pengar och hälsa.
     rectangle(totalWidth - 620, 4, 580, 44, mixColor(60, 60, 60)); //bakgrund för pengar och hälsa.
     text(totalWidth - 620, 35, 26, "Money: $" + playerstat.money + " | Health: " + playerstat.health, "white");
@@ -429,9 +415,7 @@ function update() {
             }
         }
     } else if (currentScene === "game") {
-        if (mouseClicked && isMouseOver(muteButtonX, 10, 110, 44)) {
-            isMuted = !isMuted;
-        } else if (mouseClicked && isMouseOver(12, 10, mainMenuButtonWidth, 44)) {
+        if (mouseClicked && isMouseOver(12, 10, mainMenuButtonWidth, 44)) {
             currentScene = "menu";
         }
     }
@@ -439,19 +423,19 @@ function update() {
     if (currentScene === "menu") { 
         drawMenu();
 
-        gameMusicStarted = false; 
+        
     } 
 
     else if (currentScene === "mapSelect") {
         drawMapSelect();
 
-        gameMusicStarted = false; 
+        
     } 
 
     else if (currentScene === "game") {
         drawGameScene();
 
-        gameMusicStarted = true;
+        
         
         drawButton(50, totalHeight - 100, 180, 40, "Basic($50)");
     if (mouseClicked && isMouseOver(totalWidth - 200, totalHeight - 100, 180, 80)) {// kollar om spelaren klickar på köpknappen för Basic Tower. Om spelaren har tillräckligt med pengar så skapas ett nytt torn och pengarna dras av från spelarens saldo.
