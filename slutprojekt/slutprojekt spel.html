@@ -88,7 +88,7 @@ var towerTypes = [
     {
         name: "Basic",
         color: "blue",
-        isUpgrade: false, isInShop: true,
+        isInShop: true,
         cost: 50, projectileCount: 1,
         range: 100, damage: 1,
         fireRate: 1, upgradeTier: 1,
@@ -97,7 +97,7 @@ var towerTypes = [
     {
         name: "Sniper",
         color: "purple",
-        isUpgrade: false, isInShop: true,
+        isInShop: true,
         cost: 100, projectileCount: 1,
         range: 200, damage: 3,
         fireRate: 0.5, upgradeTier: 2,
@@ -106,7 +106,7 @@ var towerTypes = [
     {
         name: "Gatling",
         color: "orange",
-        isUpgrade: true, isInShop: false,
+        isInShop: true,
         cost: 200, projectileCount: 1,
         range: 120, damage: 2,
         fireRate: 2, upgradeTier: 2,
@@ -115,7 +115,7 @@ var towerTypes = [
     {
         name: "Shotgun",
         color: "cyan",
-        isUpgrade: true, isInShop: false,
+        isInShop: true,
         cost: 150, projectileCount: 5,
         range: 80, damage: 2,
         fireRate: 0.3, upgradeTier: 2,
@@ -124,7 +124,7 @@ var towerTypes = [
     {
         name: "Cannoneer",
         color: "darkred",
-        isUpgrade: false, isInShop: true,
+        isInShop: true,
         cost: 300, projectileCount: 1,
         range: 250, damage: 10,
         fireRate: 0.1, upgradeTier: 1,
@@ -194,6 +194,7 @@ var enemyTypes = [
 var activeTowers = [
 
 ];
+var heldTower = null;
 var activeEnemies = [
 
 ];
@@ -369,21 +370,19 @@ function drawGameScene() {
     drawMap(selectedMap, 0, 0, totalWidth, totalHeight);
 
     for (var i = 0; i < activeTowers.length; i++) { // ritar ut alla torn som spelaren har placerat på banan.
-        rectangle(activeTowers[i].x - 12, activeTowers[i].y - 12, 24, 24, activeTowers[i].color);
+        rectangle(activeTowers[i].x - 24, activeTowers[i].y - 24, 48, 48, activeTowers[i].color);
     }
 
     for (var i = 0; i < activeEnemies.length; i++) { // ritar ut alla fiender som är aktiva på banan.
         circle(activeEnemies[i].x, activeEnemies[i].y, 10, activeEnemies[i].color);
     }
 
-
-
     text(totalWidth * 0.4 - 40, 35, 26, selectedMap.name + " map", "black");
     drawButton(12, 10, 160, 44, "Main menu");
-    rectangle(totalWidth - 625, 2, 590, 48, "white", 2); //ram runt bakgrunden för pengar och hälsa.
-    rectangle(totalWidth - 620, 4, 580, 44, mixColor(60, 60, 60)); //bakgrund för pengar och hälsa.
-    text(totalWidth - 620, 35, 26, "Money: $" + playerstat.money + " | Health: " + playerstat.health, "white");
     rectangle(0, totalHeight - 120, totalWidth, 120, "black"); //bar som ska innehålla knappar för att köpa torn, info om torn, och uppgraderingar.
+    rectangle(totalWidth - 625, totalHeight - 116, 590, 34, "white", 2);
+    rectangle(totalWidth - 620, totalHeight - 114, 580, 30, mixColor(60, 60, 60));
+    text(totalWidth - 620, totalHeight - 92, 26, "Money: $" + playerstat.money + " | Health: " + playerstat.health, "white");
 
 }
 
@@ -392,7 +391,6 @@ function update() {
 
     var mouseClicked = mouse.left && !mouseWasDown; // visar om spelaren klickar med musen. stoppar spelaren från att hålla nere musen för att klicka samma knapp om och om igen lika snabbt som framesPerSecond.
     mouseWasDown = mouse.left;
-    var mouseRelease = !mouse.left && mouseWasDown; // är sann om spelaren släpper musknappen. Används för att släppa torn som spelaren placerar på banan.
 
     if (currentScene === "menu") {
         if (mouseClicked && isMouseOver(totalWidth * 0.35, totalHeight * 0.5, totalWidth * 0.3, 60)) {
@@ -416,6 +414,7 @@ function update() {
         }
     } else if (currentScene === "game") {
         if (mouseClicked && isMouseOver(12, 10, mainMenuButtonWidth, 44)) {
+            heldTower = null;
             currentScene = "menu";
         }
     }
@@ -435,28 +434,53 @@ function update() {
     else if (currentScene === "game") {
         drawGameScene();
 
-        
-        
-        drawButton(50, totalHeight - 100, 180, 40, "Basic($50)");
-    if (mouseClicked && isMouseOver(totalWidth - 200, totalHeight - 100, 180, 80)) {// kollar om spelaren klickar på köpknappen för Basic Tower. Om spelaren har tillräckligt med pengar så skapas ett nytt torn och pengarna dras av från spelarens saldo.
-        if (playerstat.money >= 50) { // 
-            heldTower = createTower(towerTypes[0], mouse.x, mouse.y);
-            playerstat.money -= 50;
-        } else if (playerstat.money < 50) {
-            console.log("Not enough money to buy Basic Tower.");
-            drawButton(totalWidth - 200, totalHeight - 100, 180, 80, "Money too low!");
+        var buttonY = totalHeight - 78;
+        if (heldTower) {
+            drawButton(50, buttonY, 180, 68, "Cancel placement");
+            if (mouseClicked && isMouseOver(50, buttonY, 180, 68)) {
+                heldTower = null;
+                console.log("Cancelled placement.");
+            } else if (mouseClicked && mouse.y < totalHeight - 120 &&
+                !isMouseOver(12, 10, mainMenuButtonWidth, 44)) {
+                if (playerstat.money >= heldTower.cost) {
+                    heldTower.x = mouse.x;
+                    heldTower.y = mouse.y;
+                    activeTowers.push(heldTower);
+                    playerstat.money -= heldTower.cost;
+                    console.log("Placed " + heldTower.name + " Tower.");
+                    heldTower = null;
+                }
+            }
+        } else {
+            var shopIndex = 0;
+            for (var i = 0; i < towerTypes.length; i++) {
+                var towerType = towerTypes[i];
+                if (!towerType.isInShop) {
+                    continue;
+                }
+
+                var buttonX = 50 + shopIndex * 200;
+                drawButton(buttonX, buttonY, 180, 68, towerType.name + "($" + towerType.cost + ")");
+
+                if (mouseClicked && isMouseOver(buttonX, buttonY, 180, 68)) {
+                    if (playerstat.money >= towerType.cost) {
+                        heldTower = createTower(towerType, mouse.x, mouse.y);
+                        console.log("Selected " + towerType.name + " Tower.");
+                    } else {
+                        console.log("Not enough money to buy " + towerType.name + " Tower.");
+                        drawButton(buttonX, buttonY, 180, 68, "Need $" + towerType.cost + "!");
+                    }
+                }
+                shopIndex++;
+            }
+        }
+
+        if (heldTower) {
+            heldTower.x = mouse.x;
+            heldTower.y = mouse.y;
+            rectangle(heldTower.x - 24, heldTower.y - 24, 48, 48, heldTower.color);
         }
     }
-    if (heldTower && mouseRelease) { // om spelaren släpper musknappen så placeras tornet ut på banan, ritas, och läggs till i activeTowers-arrayen.
-        createTower(heldTower, mouse.x, mouse.y);
-        
-        activeTowers.push(heldTower);
-        heldTower = null;
-        
-    }
-    }
-
-    var heldTower = null; // används för att hålla reda på vilket torn spelaren håller på att placera ut på banan.
 
     
 
